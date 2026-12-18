@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "motion/react";
 import React from "react";
 import { cn } from "@/lib/utils";
 
@@ -16,13 +15,14 @@ export type ProgressiveBlurProps = {
   blurLayers?: number;
   className?: string;
   blurIntensity?: number;
-} & HTMLMotionProps<"div">;
+} & React.HTMLAttributes<HTMLDivElement>;
 
 export function ProgressiveBlur({
   direction = "bottom",
   blurLayers = 2,
   className,
   blurIntensity = 0.35,
+  style,
   ...props
 }: ProgressiveBlurProps) {
   const layers = Math.min(Math.max(blurLayers, 1), 2);
@@ -32,7 +32,7 @@ export function ProgressiveBlur({
 
   return (
     <div className={cn("pointer-events-none relative", className)} aria-hidden="true">
-      <motion.div
+      <div
         className="pointer-events-none absolute inset-0 rounded-[inherit]"
         style={{
           maskImage: maskGradient,
@@ -40,6 +40,7 @@ export function ProgressiveBlur({
           backdropFilter: `blur(${blurPx}px)`,
           WebkitBackdropFilter: `blur(${blurPx}px)`,
           transform: "translateZ(0)",
+          ...style,
         }}
         {...props}
       />

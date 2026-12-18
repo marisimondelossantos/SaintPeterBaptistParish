@@ -949,6 +949,8 @@ function EditorialQuickTrackForm() {
           aria-hidden="true"
         />
         <input
+          id="home-track-code"
+          name="trackingCode"
           type="text"
           value={code}
           onChange={(e) => setCode(e.target.value)}

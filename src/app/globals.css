@@ -148,6 +148,48 @@ body {
     opacity: 1 !important;
     transform: none !important;
   }
+  .spbp-marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@keyframes spbp-marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes spbp-marquee-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.spbp-marquee-track {
+  animation-name: spbp-marquee-x;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.spbp-marquee-track-vertical {
+  animation-name: spbp-marquee-y;
+}
+
+.spbp-marquee-track-reverse {
+  animation-direction: reverse;
+}
+
+.spbp-marquee-paused,
+.spbp-marquee-container:hover .spbp-marquee-pause-on-hover {
+  animation-play-state: paused;
 }
 
 @layer base {

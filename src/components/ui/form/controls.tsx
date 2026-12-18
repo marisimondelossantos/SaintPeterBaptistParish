@@ -168,8 +168,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
         ref={ref}
         aria-invalid={invalid ? "true" : undefined}
         className={cn(
-          "w-full cursor-pointer appearance-none pr-10 disabled:cursor-not-allowed disabled:bg-travertine disabled:text-muted-stone",
+          "w-full cursor-pointer appearance-none disabled:cursor-not-allowed disabled:bg-travertine disabled:text-muted-stone",
           CONTROL_SIZE_CLASSES[uiSize],
+          // Keep pr-10 after CONTROL_SIZE_CLASSES so tailwind-merge does not drop it for px-4/px-3.5
+          "truncate pr-10",
           className
         )}
         {...props}

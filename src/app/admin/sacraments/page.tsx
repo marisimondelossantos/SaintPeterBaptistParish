@@ -670,6 +670,7 @@ export default function AdminSacramentsPage() {
       <Card
         eyebrow="Parish Office"
         title="Walk-In Sacramental Request"
+        titleAs="h1"
         subtitle="Record walk-in sacrament bookings or certificate copy requests and optionally lock confirmed slots immediately."
       >
         <form noValidate onSubmit={handleCreateWalkIn} className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">

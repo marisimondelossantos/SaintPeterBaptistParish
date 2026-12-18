@@ -532,6 +532,7 @@ export default function AdminLivestreamsPage() {
       <Card
         eyebrow="Sanctuary Broadcast"
         title="Publish YouTube Live or Facebook Live Mass"
+        titleAs="h1"
         subtitle="Only validated YouTube and Facebook embed URLs are permitted."
       >
         <form

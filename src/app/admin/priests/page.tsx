@@ -660,6 +660,7 @@ export default function AdminPriestsPage() {
       <Card
         eyebrow="Clergy & Pastoral Succession"
         title="Add Assigned Priest"
+        titleAs="h1"
         subtitle="Record priests currently serving or historically assigned to San Pedro Bautista Parish."
         action={
           <Link

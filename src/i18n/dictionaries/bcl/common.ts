@@ -16,6 +16,7 @@ export const bclCommon: DeepString<typeof enCommon> = {
   nav: {
     primaryAriaLabel: "Pangenot na nabigasyon",
     mobileAriaLabel: "Nabigasyon sa mobile",
+    skipToContent: "Lumaktaw sa pangenot na laog",
     home: "Harong",
     about: "Manungod",
     priests: "Mga Padi",
@@ -261,6 +262,7 @@ export const bclCommon: DeepString<typeof enCommon> = {
       fileTooLarge: "Naglampas an file sa {maxMb} MB na limitasyon. Magpili nin mas sadit na file.",
       fileInvalidType: "Dai suportadong format. Maggamit nin JPG, PNG, WebP, o PDF.",
       trackingCodeRequired: "Pakilaog an saimong tracking code.",
+      massScheduleDateMismatch: "Dai nagtutugma an napiling petsa sa iskedyul nin Misa kada {day}.",
     },
   },
 };

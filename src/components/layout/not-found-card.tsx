@@ -18,8 +18,10 @@ export function NotFoundCard({
   const locale = localeOverride ?? stripLocalePrefix(pathname || "/").locale ?? "en";
   const t = getDictionary(locale);
 
+  const Container = fullViewport ? "main" : "div";
+
   return (
-    <div
+    <Container
       className={
         fullViewport
           ? "flex min-h-screen items-center justify-center bg-limestone px-5 py-20 text-ink sm:px-8"
@@ -63,6 +65,6 @@ export function NotFoundCard({
           </Link>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

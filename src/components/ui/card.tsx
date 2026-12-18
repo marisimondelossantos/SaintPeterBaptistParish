@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 export function Card({
   eyebrow,
   title,
+  titleAs = "h2",
   subtitle,
   action,
   children,
@@ -11,11 +12,13 @@ export function Card({
 }: {
   eyebrow?: string;
   title?: string;
+  titleAs?: "h1" | "h2";
   subtitle?: string;
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
+  const TitleTag = titleAs;
   return (
     <section
       className={cn(
@@ -30,9 +33,9 @@ export function Card({
               <p className="mb-1 font-serif text-sm italic text-brass-deep">{eyebrow}</p>
             )}
             {title && (
-              <h2 className="font-serif text-2xl font-normal tracking-[-0.015em] text-ink">
+              <TitleTag className="font-serif text-2xl font-normal tracking-[-0.015em] text-ink">
                 {title}
-              </h2>
+              </TitleTag>
             )}
             {subtitle && (
               <p className="mt-1.5 text-sm leading-relaxed text-muted-stone">{subtitle}</p>

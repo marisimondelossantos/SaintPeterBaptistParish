@@ -237,6 +237,7 @@ export default async function AdminDashboardPage() {
         <Card
           eyebrow="Parish Staff Desk"
           title={`Welcome, ${formatStaffDisplayName(user.fullName, user.honorific, user.role)}`}
+          titleAs="h1"
           subtitle={`Active workspace on ${env.NODE_ID} (${env.NODE_ORIGIN} node)`}
           action={<StaffRoleBadge role={user.role} titleLabel={user.titleLabel} />}
         >

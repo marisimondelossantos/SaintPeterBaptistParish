@@ -517,6 +517,7 @@ export default function AdminStaffPage() {
         <Card
           eyebrow="Access Control & Clergy Credentials"
           title="Add Parish Staff User"
+          titleAs="h1"
           subtitle="Assign distinct roles, clergy honorifics (Rev. Fr.), and ministry scopes across the parish team."
         >
           <form noValidate onSubmit={createStaff} className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">

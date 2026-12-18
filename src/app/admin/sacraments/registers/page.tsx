@@ -656,7 +656,7 @@ export default function AdminRegistersPage() {
 
   return (
     <div className="space-y-8">
-      <Card eyebrow="Canonical Ledger" title="Record Canonical Sacramental Register Entry">
+      <Card eyebrow="Canonical Ledger" title="Record Canonical Sacramental Register Entry" titleAs="h1">
         <form noValidate onSubmit={addRegister} className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <FormField id="reg-type" label="Sacrament Type">
             <Select

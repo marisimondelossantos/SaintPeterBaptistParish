@@ -16,6 +16,7 @@ export const tlCommon: DeepString<typeof enCommon> = {
   nav: {
     primaryAriaLabel: "Pangunahing nabigasyon",
     mobileAriaLabel: "Nabigasyon sa mobile",
+    skipToContent: "Lumaktaw sa pangunahing nilalaman",
     home: "Tahanan",
     about: "Tungkol",
     priests: "Mga Pari",
@@ -261,6 +262,7 @@ export const tlCommon: DeepString<typeof enCommon> = {
       fileTooLarge: "Lumampas ang file sa {maxMb} MB na limitasyon. Pumili ng mas maliit na file.",
       fileInvalidType: "Hindi suportadong format. Gumamit ng JPG, PNG, WebP, o PDF.",
       trackingCodeRequired: "Mangyaring ilagay ang iyong tracking code.",
+      massScheduleDateMismatch: "Hindi tugma ang napiling petsa sa iskedyul ng Misa tuwing {day}.",
     },
   },
 };

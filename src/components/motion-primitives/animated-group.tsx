@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, type Variants } from "motion/react";
-import React from "react";
+import { motion, useInView, useReducedMotion, type Variants } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 export type PresetType =
   | "fade"
@@ -85,6 +86,33 @@ export function AnimatedGroup({
   asChild = "div",
   viewportOnce = true,
 }: AnimatedGroupProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const prefersReduced = useReducedMotion();
+  const isInView = useInView(ref, {
+    once: viewportOnce,
+    amount: "some",
+    margin: "0px 0px 40px 0px",
+  });
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      return;
+    }
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().top < window.innerHeight + 40) {
+      setRevealed(true);
+    }
+  }, [prefersReduced]);
+
+  useEffect(() => {
+    if (isInView) {
+      setRevealed(true);
+    }
+  }, [isInView]);
+
+  const shouldShow = Boolean(prefersReduced || isInView || (viewportOnce && revealed));
   const containerVariants = variants?.container ?? defaultContainerVariants;
   const itemVariants = variants?.item ?? presetItemVariants[preset];
 
@@ -93,14 +121,18 @@ export function AnimatedGroup({
 
   return (
     <MotionContainer
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: viewportOnce, margin: "0px 0px -48px 0px" }}
+      ref={ref}
+      initial={prefersReduced ? false : "hidden"}
+      animate={shouldShow ? "visible" : "hidden"}
       variants={containerVariants}
-      className={className}
+      className={cn("motion-reduce:!opacity-100 motion-reduce:!transform-none", className)}
     >
       {React.Children.map(children, (child, index) => (
-        <MotionChild key={index} variants={itemVariants} className={itemClassName}>
+        <MotionChild
+          key={index}
+          variants={itemVariants}
+          className={cn("motion-reduce:!opacity-100 motion-reduce:!transform-none", itemClassName)}
+        >
           {child}
         </MotionChild>
       ))}

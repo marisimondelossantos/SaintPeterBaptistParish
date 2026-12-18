@@ -145,6 +145,8 @@ export function TrackClient() {
                         aria-hidden="true"
                       />
                       <input
+                        id="track-code-input"
+                        name="trackingCode"
                         type="text"
                         value={code}
                         onChange={(e) => {

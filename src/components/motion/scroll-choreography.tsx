@@ -79,6 +79,11 @@ export function Reveal({
       return;
     }
 
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
@@ -191,6 +196,8 @@ export function QuickTrackForm() {
   return (
     <form onSubmit={onSubmit} className="flex w-full flex-col gap-2.5 sm:flex-row">
       <input
+        id="quick-track-code"
+        name="trackingCode"
         type="text"
         value={code}
         onChange={(e) => setCode(e.target.value)}

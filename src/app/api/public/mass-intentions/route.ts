@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { donations, funds } from "@/db/schema/finance";
-import { massIntentions } from "@/db/schema/masses";
+import { massIntentions, massSchedules } from "@/db/schema/masses";
 import { getEnv } from "@/lib/env";
 import { MAX_CENTAVOS } from "@/lib/finance/centavos";
 import { HttpError, jsonError, jsonOk } from "@/lib/http";
@@ -17,6 +17,7 @@ import {
   expireStaleMariBankSessions,
   insertUniqueMariBankDonation,
 } from "@/lib/payments/settlement";
+import { doesDateMatchMassSchedule } from "@/lib/masses/schedule-date";
 import { emitOutboxEvent } from "@/lib/sync/outbox";
 import {
   isValidCalendarDate,
@@ -59,6 +60,28 @@ export async function POST(req: NextRequest) {
 
     if (body.targetMassDate < todayPhtDateString(now)) {
       throw new HttpError(400, "Target Mass date cannot be in the past");
+    }
+
+    if (body.massScheduleId) {
+      const [schedule] = await db
+        .select({
+          id: massSchedules.id,
+          dayOfWeek: massSchedules.dayOfWeek,
+          specialDate: massSchedules.specialDate,
+        })
+        .from(massSchedules)
+        .where(and(eq(massSchedules.id, body.massScheduleId), eq(massSchedules.isActive, true)))
+        .limit(1);
+      if (!schedule) {
+        throw new HttpError(400, "Selected Mass schedule is unavailable", {
+          massScheduleId: ["Selected Mass schedule is unavailable"],
+        });
+      }
+      if (!doesDateMatchMassSchedule(body.targetMassDate, schedule)) {
+        throw new HttpError(400, "Target Mass date does not match the selected Mass schedule", {
+          targetMassDate: ["Target Mass date does not match the selected Mass schedule"],
+        });
+      }
     }
 
     if (body.stipendCentavos > 0 && env.MASS_INTENTION_CUTOFF_MINUTES > 0) {

@@ -42,6 +42,11 @@ import {
   parseApiFormError,
   parseNonNegativeCentavos,
 } from "@/lib/form-validation";
+import {
+  doesDateMatchMassSchedule,
+  findMatchingScheduleForDateTime,
+  nextDateForMassSchedule,
+} from "@/lib/masses/schedule-date";
 import { todayPhtDateString } from "@/lib/time-slots";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +104,9 @@ export function MassesClient({
   const [selectedScheduleId, setSelectedScheduleId] = useState<string | null>(
     () => initialSelected?.id ?? null
   );
-  const [targetMassDate, setTargetMassDate] = useState(() => todayPhtDateString());
+  const [targetMassDate, setTargetMassDate] = useState(() =>
+    initialSelected ? nextDateForMassSchedule(initialSelected, todayPht) : todayPht
+  );
   const [targetMassTime, setTargetMassTime] = useState(
     () => initialSelected?.startTimePht.slice(0, 5) ?? "09:00"
   );
@@ -125,18 +132,21 @@ export function MassesClient({
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (propInitialSchedules !== undefined) {
+    if (propInitialSchedules !== undefined && propInitialSchedules.length > 0) {
       setCached<MassScheduleRow[]>(MASS_SCHEDULES_CACHE_KEY, propInitialSchedules);
     }
+    const cached = getCached<MassScheduleRow[]>(MASS_SCHEDULES_CACHE_KEY);
     const hasSeededData =
-      propInitialSchedules !== undefined ||
-      getCached<MassScheduleRow[]>(MASS_SCHEDULES_CACHE_KEY) !== undefined;
+      (propInitialSchedules !== undefined && propInitialSchedules.length > 0) ||
+      (Array.isArray(cached) && cached.length > 0);
     if (hasSeededData) {
-      if (propInitialSchedules === undefined) setRefreshingSchedules(true);
+      if (propInitialSchedules === undefined || propInitialSchedules.length === 0) {
+        setRefreshingSchedules(true);
+      }
     } else {
       setLoadingSchedules(true);
     }
-    if (propInitialSchedules !== undefined) {
+    if (propInitialSchedules !== undefined && propInitialSchedules.length > 0) {
       setLoadingSchedules(false);
       return;
     }
@@ -148,9 +158,14 @@ export function MassesClient({
         setCached<MassScheduleRow[]>(MASS_SCHEDULES_CACHE_KEY, loaded);
         const initial =
           loaded.find((s) => s.startTimePht.slice(0, 5) === "09:00") ?? loaded[0];
-        if (initial) {
-          setSelectedScheduleId((prev) => prev ?? initial.id);
-          setTargetMassTime((prev) => prev || initial.startTimePht.slice(0, 5));
+        if (initial && !hasSeededData) {
+          setSelectedScheduleId(initial.id);
+          setTargetMassTime(initial.startTimePht.slice(0, 5));
+          setTargetMassDate((prev) =>
+            doesDateMatchMassSchedule(prev, initial)
+              ? prev
+              : nextDateForMassSchedule(initial, todayPhtDateString())
+          );
         }
       })
       .catch(() => {})
@@ -186,10 +201,23 @@ export function MassesClient({
 
   function validateField(field: MassIntentionField): string | null {
     switch (field) {
-      case "targetMassDate":
+      case "targetMassDate": {
         if (!isValidIsoDate(targetMassDate)) return t.common.forms.validation.invalidDate;
         if (!isDateNotInPast(targetMassDate, todayPht)) return t.common.forms.validation.dateInPast;
+        if (selectedScheduleId) {
+          const selected = schedules.find((s) => s.id === selectedScheduleId);
+          if (selected && !doesDateMatchMassSchedule(targetMassDate, selected)) {
+            const expectedLabel =
+              selected.dayOfWeek !== null
+                ? formatDayOfWeek(selected.dayOfWeek, locale)
+                : (selected.specialDate ?? "");
+            return interpolate(t.common.forms.validation.massScheduleDateMismatch, {
+              day: expectedLabel,
+            });
+          }
+        }
         return null;
+      }
       case "targetMassTime":
         return isValidTimeHhMm(targetMassTime) ? null : t.common.forms.validation.invalidTime;
       case "offeredFor": {
@@ -430,6 +458,10 @@ export function MassesClient({
                           onClick={() => {
                             setSelectedScheduleId(s.id);
                             setTargetMassTime(timeHhMm);
+                            if (!doesDateMatchMassSchedule(targetMassDate, s) || targetMassDate < todayPht) {
+                              setTargetMassDate(nextDateForMassSchedule(s, todayPht));
+                            }
+                            clearFieldError("targetMassDate");
                             clearFieldError("targetMassTime");
                           }}
                           className={cn(
@@ -498,7 +530,26 @@ export function MassesClient({
                       required
                       value={targetMassDate}
                       onChange={(e) => {
-                        setTargetMassDate(e.target.value);
+                        const nextDate = e.target.value;
+                        setTargetMassDate(nextDate);
+                        const currentSelected = selectedScheduleId
+                          ? schedules.find((s) => s.id === selectedScheduleId)
+                          : undefined;
+                        if (currentSelected && !doesDateMatchMassSchedule(nextDate, currentSelected)) {
+                          const matched = findMatchingScheduleForDateTime(
+                            schedules,
+                            nextDate,
+                            targetMassTime
+                          );
+                          setSelectedScheduleId(matched?.id ?? null);
+                        } else if (!currentSelected) {
+                          const matched = findMatchingScheduleForDateTime(
+                            schedules,
+                            nextDate,
+                            targetMassTime
+                          );
+                          if (matched) setSelectedScheduleId(matched.id);
+                        }
                         clearFieldError("targetMassDate");
                       }}
                       onBlur={() => setFieldError("targetMassDate", validateField("targetMassDate"))}
@@ -523,8 +574,14 @@ export function MassesClient({
                       required
                       value={targetMassTime}
                       onChange={(e) => {
-                        setTargetMassTime(e.target.value);
-                        setSelectedScheduleId(null);
+                        const nextTime = e.target.value;
+                        setTargetMassTime(nextTime);
+                        const matched = findMatchingScheduleForDateTime(
+                          schedules,
+                          targetMassDate,
+                          nextTime
+                        );
+                        setSelectedScheduleId(matched?.id ?? null);
                         clearFieldError("targetMassTime");
                       }}
                       onBlur={() => setFieldError("targetMassTime", validateField("targetMassTime"))}

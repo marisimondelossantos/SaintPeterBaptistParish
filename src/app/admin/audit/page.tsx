@@ -239,6 +239,7 @@ export default function AdminAuditPage() {
       <Card
         eyebrow="Security & Compliance"
         title="Immutable Audit Trail"
+        titleAs="h1"
         subtitle={
           canViewAll
             ? "Every privileged action, approval, void, and certificate issuance."

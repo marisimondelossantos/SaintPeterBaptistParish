@@ -13,6 +13,7 @@ export const enCommon = {
   nav: {
     primaryAriaLabel: "Primary navigation",
     mobileAriaLabel: "Mobile navigation",
+    skipToContent: "Skip to main content",
     home: "Home",
     about: "About",
     priests: "Priests",
@@ -258,6 +259,7 @@ export const enCommon = {
       fileTooLarge: "File exceeds the {maxMb} MB limit. Please choose a smaller file.",
       fileInvalidType: "Unsupported format. Use JPG, PNG, WebP, or PDF.",
       trackingCodeRequired: "Please enter your tracking code.",
+      massScheduleDateMismatch: "Selected date does not match the {day} Mass schedule.",
     },
   },
 } as const;

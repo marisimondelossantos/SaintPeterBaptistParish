@@ -463,6 +463,7 @@ export default function AdminBlogsPage() {
       <Card
         eyebrow="Parish Communications"
         title="Publish Parish Journal Entry"
+        titleAs="h1"
         subtitle="Write parish reflections, homilies, or ministry dispatches. Published posts appear on the Blogs page and Homepage."
       >
         <form onSubmit={createPost} noValidate className="space-y-5 text-sm">

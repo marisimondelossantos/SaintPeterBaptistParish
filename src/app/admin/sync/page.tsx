@@ -502,6 +502,7 @@ export default function AdminSyncPage() {
     <div className="space-y-6">
       <Card
         title="Local & Cloud Synchronization Monitor"
+        titleAs="h1"
         subtitle={monitorSubtitle}
         action={
           <div className="flex flex-wrap items-center gap-2">

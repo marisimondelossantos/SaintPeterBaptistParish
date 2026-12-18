@@ -442,6 +442,7 @@ export default function AdminOffertoryPage() {
     <div className="space-y-6">
       <Card
         title="Mass Offertory Basket Count"
+        titleAs="h1"
         subtitle="Record anonymous Mass collections with denomination breakdown and dual-custody witness."
       >
         {canCreate ? (

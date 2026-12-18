@@ -96,10 +96,18 @@ export default async function PublicLayout({
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(parishGraphJsonLd) }}
         />
         <div className="flex min-h-screen flex-col bg-limestone text-ink">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-md focus:border focus:border-chiseled focus:bg-paper focus:px-4 focus:py-2.5 text-xs font-semibold text-ink shadow-lg"
+          >
+            {t.common.nav.skipToContent}
+          </a>
           <ScrollProgress />
           <PublicHeader />
 
-          <main className="w-full flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="w-full flex-1 focus:outline-none">
+            {children}
+          </main>
 
           <footer className="border-t border-walnut-edge bg-ink text-walnut-body">
             <div className="mx-auto max-w-7xl px-5 pb-12 pt-16 sm:px-8 sm:pt-20">

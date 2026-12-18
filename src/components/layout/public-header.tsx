@@ -57,7 +57,9 @@ export function PublicHeader(props?: { parishName?: string }) {
   const [open, setOpen] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<NavDropdownId | null>(null);
 
+  const headerRef = useRef<HTMLElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const triggerRefs = useRef<Partial<Record<NavDropdownId, HTMLButtonElement | null>>>({});
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -252,11 +254,37 @@ export function PublicHeader(props?: { parishName?: string }) {
     };
   }, [openMenuId, clearCloseTimer]);
 
+  useEffect(() => {
+    if (!open) return;
+
+    function handleMobileKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+        mobileMenuButtonRef.current?.focus();
+      }
+    }
+
+    function handleMobilePointerDown(event: PointerEvent) {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleMobileKeyDown);
+    document.addEventListener("pointerdown", handleMobilePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleMobileKeyDown);
+      document.removeEventListener("pointerdown", handleMobilePointerDown);
+    };
+  }, [open]);
+
   const overHero = isHome && !scrolled && !open;
   const pillTransition = { type: "spring" as const, bounce: 0.1, duration: 0.16 };
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         "z-40 w-full transition-colors duration-300",
         isHome ? "fixed inset-x-0 top-0" : "sticky top-0",
@@ -272,21 +300,21 @@ export function PublicHeader(props?: { parishName?: string }) {
         />
       )}
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-3 min-[360px]:gap-3 min-[360px]:px-5 sm:px-8">
         <Link
           href={localizePath("/", locale)}
           className={cn(
-            "group flex shrink-0 items-center gap-3 transition-opacity hover:opacity-90",
+            "group flex min-w-0 items-center gap-2 transition-opacity hover:opacity-90 min-[360px]:gap-3",
             overHero ? "text-walnut-ink" : "text-umber"
           )}
         >
           <ParishEmblem
             priority
-            className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10"
+            className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:scale-105 min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10"
           />
           <span
             className={cn(
-              "whitespace-nowrap font-serif text-lg font-medium leading-none tracking-normal [font-optical-sizing:auto] [font-variant-ligatures:none] sm:text-xl",
+              "truncate font-serif text-[15px] font-medium leading-none tracking-normal [font-optical-sizing:auto] [font-variant-ligatures:none] min-[360px]:text-lg sm:text-xl",
               overHero ? "text-walnut-ink" : "text-ink"
             )}
           >
@@ -505,12 +533,13 @@ export function PublicHeader(props?: { parishName?: string }) {
           </Link>
 
           <button
+            ref={mobileMenuButtonRef}
             type="button"
             aria-expanded={open}
             aria-controls="public-mobile-menu"
             onClick={() => setOpen((prev) => !prev)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-colors lg:hidden",
+              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors min-[360px]:gap-2 min-[360px]:px-3.5 lg:hidden",
               overHero
                 ? "border-walnut-ink/25 bg-ink/80 text-walnut-ink hover:bg-ink"
                 : "border-chiseled bg-paper text-ink hover:bg-travertine"

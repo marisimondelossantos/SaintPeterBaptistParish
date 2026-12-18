@@ -3,11 +3,13 @@
 import {
   motion,
   useInView,
+  useReducedMotion,
   type Transition,
   type UseInViewOptions,
   type Variant,
 } from "motion/react";
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 export type InViewProps = {
   children: React.ReactNode;
@@ -37,18 +39,38 @@ export function InView({
   className,
 }: InViewProps) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const prefersReduced = useReducedMotion();
   const isInView = useInView(ref, { ...viewOptions, once });
+  const [revealed, setRevealed] = useState(false);
 
+  useEffect(() => {
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      return;
+    }
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().top < window.innerHeight + 80) {
+      setRevealed(true);
+    }
+  }, [prefersReduced]);
+
+  useEffect(() => {
+    if (isInView) {
+      setRevealed(true);
+    }
+  }, [isInView]);
+
+  const shouldShow = Boolean(prefersReduced || isInView || (once && revealed));
   const MotionComponent = motion[as] as typeof motion.div;
 
   return (
     <MotionComponent
       ref={ref}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
+      initial={prefersReduced ? false : "hidden"}
+      animate={shouldShow ? "visible" : "hidden"}
       variants={variants}
-      transition={transition}
-      className={className}
+      transition={prefersReduced ? { duration: 0 } : transition}
+      className={cn("motion-reduce:!opacity-100 motion-reduce:!transform-none", className)}
     >
       {children}
     </MotionComponent>
