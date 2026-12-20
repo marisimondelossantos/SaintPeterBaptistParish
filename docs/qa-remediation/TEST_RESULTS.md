@@ -53,7 +53,25 @@
 
 ---
 
-## 5. Known Limitations & Pre-Deploy Checks Still Required
-1. **No local DB:** `npm run test:integration`, server-side `POST /api/public/mass-intentions` DB execution, and live authenticated admin route rendering (to visually confirm `QA-006` `<h1>` across all 15 admin routes) remain **BLOCKED** locally until Docker Desktop PostgreSQL or an isolated staging DB is available.
-2. **No production DB used:** `spbp-env/.env.local` was intentionally excluded.
-3. **Linux/Vercel preview check for `QA-010`:** Confirm styled CSS + `<title>` + `<main>` on a nonexistent route on Vercel preview/staging before production promotion.
+## 5. Vercel Preview Verification (`dpl_3pztU9DU9x7dTBgFo1y5LTpzyMMo`)
+
+**Preview URL:** `https://saint-peter-baptist-parish-icwa2ootl-persymon.vercel.app` (branch `fix/qa-audit-remediation` at `3dcda06`, `target: preview`, zero production changes)  
+**Access:** Accessed read-only using a temporary 23-hour `_vercel_share` link (`get_access_to_vercel_url`). `POST /api/public/mass-intentions` was intercepted with a Playwright mock so zero DB writes occurred.
+
+| Area Verified on Live Preview | Result | Details / Evidence |
+|---|---|---|
+| `QA-001` (`/masses` live schedules) | **PASS** | Live Sunday Mass schedule selection synced `#mass-date` to `2026-12-20` (weekday `0`, Sunday). `POST` intercepted cleanly. |
+| `QA-002` (`320px` header) | **PASS** | `scrollWidth: 320 <= 320`, `Menu` button right edge `306px <= 320px`. |
+| `QA-003` (Reduced motion) | **PASS** | `reducedMotion: "reduce"` → `0` sections below `opacity: 0.99`. |
+| `QA-004` (`/give`, `/facilities` `<select>`) | **PASS** | Both `#give-fund` and `/facilities` `main select` computed `paddingRight: 40px`. |
+| `QA-005` (Skip link + `Escape`) | **PASS** | `Tab` focuses `Skip to main content`, `Enter` moves focus to `#main-content`; `Escape` at `375px` closes `#public-mobile-menu` and returns focus to `Menu`. |
+| `QA-006` (All **15/15** `/admin` routes) | **PASS** | Signed in read-only as `admin@spbp.local`, verified **every one of the 15 admin routes** (`/admin`, `/admin/giving`, `/admin/finance`, `/admin/masses`, `/admin/facilities`, `/admin/registry`, `/admin/sacraments`, `/admin/sacraments/registers`, `/admin/livestreams`, `/admin/blogs`, `/admin/priests`, `/admin/staff`, `/admin/offertory`, `/admin/sync`, `/admin/audit`) renders `h1Count: 1` with descriptive text and logical `h2` subsections, then signed out cleanly. Screenshot: [`./evidence/after-preview-06-admin-dashboard.png`](./evidence/after-preview-06-admin-dashboard.png). |
+| `QA-010` (`/nonexistent-qa-test-404` on Linux build) | **PASS** | Confirmed HTTP `404`, `stylesheets: 1`, `mainCount: 1`, `mainDisplay: "flex"`, `mainBg: rgb(246, 243, 236)`, `Newsreader` serif `<h1>`, and `<title>Page Not Found — St. Peter Baptist Parish</title>`. Screenshot: [`./evidence/after-preview-05-404-desktop.png`](./evidence/after-preview-05-404-desktop.png). |
+| `QA-011` (`/` & `/track` tracking inputs) | **PASS** | Both `#home-track-code` and `#track-code-input` carry `name="trackingCode"`. |
+
+---
+
+## 6. Known Limitations & Remaining Checks
+1. **No local DB:** `npm run test:integration` and live unmocked `POST /api/public/mass-intentions` DB write tests remain **BLOCKED** locally (Docker Desktop PostgreSQL stopped; production DB writes intentionally avoided).
+2. **Preview 3-run Lighthouse incomplete:** A single mobile Lighthouse warmup on preview `/` completed (`Perf 92 / LCP 1,406 ms / TBT 308 ms`), but the 3-run consecutive batch (`preview-perf-run1..3.json`) was interrupted by a server restart, after which the 23h `_vercel_share` link expired and the Vercel MCP connection dropped.
+

@@ -35,10 +35,10 @@ All approved defect fixes (Batches A–D: `QA-001`, `QA-002`, `QA-003`, `QA-004`
 | **QA-003** | Medium — Defect | **RESOLVED** | `useReducedMotion`, `revealed` latch, `IntersectionObserver` fallback, mount viewport check, and `motion-reduce:!opacity-100`. Verified under reduced motion (`./evidence/after-03-home-reduced-motion.png`) and normal scrolling. |
 | **QA-004** | Medium — Defect | **RESOLVED** | Fixed `tailwind-merge` class order in shared `Select` (`src/components/ui/form/controls.tsx`), restoring `pr-10` (`40px`) on `/give` and `/facilities`. Verified at `375px` (`./evidence/after-04-give-mobile-375.png`). |
 | **QA-005** | Medium — Hybrid | **RESOLVED** | Mobile drawer `Escape` dismissal + focus return to `Menu` + pointer-down outside close, plus skip-to-content link targeting `#main-content`. Verified by Playwright keyboard flow. |
-| **QA-006** | Medium — Semantic | **RESOLVED** (visual admin check pending DB) | Added `titleAs?: "h1" \| "h2"` to `Card` and set `titleAs="h1"` on all 10 admin routes lacking `AdminWorkspaceBar`. Verified by `tests/unit/admin-headings.test.ts` (all 15 routes have exactly 1 `<h1>` source). Live authenticated rendering blocked locally (no DB). |
-| **QA-010** | Low — Defect | **RESOLVED** *(verify Linux preview)* | Added `metadata.title` + `robots: noindex, nofollow` to `src/app/not-found.tsx` and `<main>` on `fullViewport` `NotFoundCard`. Playwright confirms `<title>`, 1 `<main>`, visible `<h1>`. Local Windows build omits `_not-found.html` stylesheet (also confirmed on untouched `main` `35184f4`; Vercel Linux prod includes CSS). See [`./evidence/after-05-404-desktop.png`](./evidence/after-05-404-desktop.png). |
-| **QA-011** | Low — Defect | **RESOLVED** | Added stable `id` and `name="trackingCode"` to tracking inputs on `/`, `/track`, and `QuickTrackForm`. Verified by Playwright. |
-| **QA-012** | Low — Performance | **PARTIALLY RESOLVED** | Stage 1 completed (`-29.5 KiB` raw / `-10.7 KiB` gz / `-9.2 KiB` br; motion chunk bootup `-85.5%`: `791 ms → 115 ms`). Stage 2 `LazyMotion` (`domAnimation`) deferred because `layoutId` requires `domMax`. Local simulated Perf median (`51`, `LCP 5,894 ms`) hit a Lantern `obsFCP < obsLCP` cliff (observed LCP remained `1,139–1,340 ms`). Requires Vercel Linux preview re-benchmark. |
+| **QA-006** | Medium — Semantic | **RESOLVED** | Added `titleAs?: "h1" \| "h2"` to `Card` and set `titleAs="h1"` on all 10 admin routes lacking `AdminWorkspaceBar`. Verified by `tests/unit/admin-headings.test.ts` **and** live read-only walkthrough of **all 15/15 authenticated `/admin` routes** on Vercel Preview (`h1Count: 1` on each; `./evidence/after-preview-06-admin-dashboard.png`). |
+| **QA-010** | Low — Defect | **RESOLVED** | Added `metadata.title` + `robots: noindex, nofollow` to `src/app/not-found.tsx` and `<main>` on `fullViewport` `NotFoundCard`. Playwright local + live Vercel Linux Preview both confirm `<title>`, 1 `<main>`, visible `<h1>`, **and** live Linux Preview confirms styled CSS renders (`stylesheets: 1`, `mainDisplay: "flex"`, `mainBg: rgb(246, 243, 236)`; `./evidence/after-preview-05-404-desktop.png`). Only local Windows builds omit the `_not-found.html` stylesheet (also observed on untouched `main` `35184f4`). |
+| **QA-011** | Low — Defect | **RESOLVED** | Added stable `id` and `name="trackingCode"` to tracking inputs on `/`, `/track`, and `QuickTrackForm`. Verified locally and on preview. |
+| **QA-012** | Low — Performance | **PARTIALLY RESOLVED** | Stage 1 completed (`-29.5 KiB` raw / `-10.7 KiB` gz / `-9.2 KiB` br; motion chunk bootup `-85.5%` locally: `791 ms → 115 ms`). Stage 2 `LazyMotion` (`domAnimation`) deferred because `layoutId` requires `domMax`. Single warmup Lighthouse `13.9.0` run on Vercel Preview `/` measured `Perf 92 / LCP 1,406 ms / TBT 308 ms` (vs prod median `Perf 89 / TBT 406 ms`), but the 3-run consecutive preview benchmark was interrupted by a host restart before completion. |
 | **QA-007** | Business confirmation | **NOT IMPLEMENTED** (out of scope) | Requires official parish contact info confirmation. |
 | **QA-008** | Optional UX | **NOT IMPLEMENTED** (out of scope) | Sampled controls already passed WCAG 2.2 AA SC 2.5.8 (`>= 24×24px`). |
 | **QA-009** | Needs investigation | **NOT IMPLEMENTED** (out of scope) | GSC verification requires separate ownership flow; `hreflang="bcl"` remains retracted and was not added. |
@@ -49,21 +49,20 @@ All approved defect fixes (Batches A–D: `QA-001`, `QA-002`, `QA-003`, `QA-004`
 
 ## 3. Evidence Inventory (`docs/qa-remediation/evidence/`)
 
-- After-fix screenshots: `after-01-masses-desktop.png`, `after-02-home-320.png`, `after-03-home-reduced-motion.png`, `after-04-give-mobile-375.png`, `after-05-404-desktop.png`
+- After-fix local screenshots: `after-01-masses-desktop.png`, `after-02-home-320.png`, `after-03-home-reduced-motion.png`, `after-04-give-mobile-375.png`, `after-05-404-desktop.png`
+- After-fix Vercel Preview screenshots: `after-preview-05-404-desktop.png`, `after-preview-06-admin-dashboard.png`
 - Before-Stage-1 local mobile Lighthouse JSONs: `before-perf-run1.json`, `before-perf-run2.json`, `before-perf-run3.json`
 - After-Stage-1 local mobile Lighthouse JSONs: `after-perf-run1.json`, `after-perf-run2.json`, `after-perf-run3.json`
 - Original baseline audit bundle (unchanged, verified 41/41 SHA-256): `../../spbp-qa-audit-bundle/`
 
 ---
 
-## 4. Deployment Readiness Assessment
+## 4. Deployment & Preview Verification Status
 
-**Status: READY FOR ISOLATED STAGING / VERCEL PREVIEW — NOT YET PROMOTED TO PRODUCTION.**
+**Preview Deployed & Verified:** `https://saint-peter-baptist-parish-icwa2ootl-persymon.vercel.app` (`dpl_3pztU9DU9x7dTBgFo1y5LTpzyMMo`, branch `fix/qa-audit-remediation` at `3dcda06`, `target: preview` — **zero production changes**).
 
-Before authorizing any merge or production deployment, complete these checks on a **Linux Vercel preview or isolated staging environment** (with staging PostgreSQL):
-
-1. Run `npm run test:integration` and `npm run test:e2e` against staging PostgreSQL (including `POST /api/public/mass-intentions` weekday mismatch rejection returning HTTP `400`).
-2. Visually confirm `QA-006` (`<h1>` hierarchy and unchanged styling) across the 10 updated authenticated `/admin` routes.
-3. Confirm `QA-010` renders **styled** with `<link rel="stylesheet">`, `<title>Page Not Found — St. Peter Baptist Parish</title>`, and `<main>` on a nonexistent path in the Linux/Vercel build.
-4. Run 3 consecutive mobile Lighthouse `13.9.0` checks on preview/staging `/` to verify real post-Stage-1 CDN/Edge TBT and LCP compared against the original production median (`Perf 89 / TBT 406 ms / LCP 1,171 ms`).
-5. Obtain explicit human authorization before merging or deploying to `https://spbp.ph`.
+- **Completed on Preview:** `QA-001`–`QA-005`, `QA-011`, **all 15/15 authenticated `/admin` routes (`QA-006`)**, and **styled Linux 404 CSS + metadata + `<main>` (`QA-010`)**.
+- **Remaining before merging/promoting to `main`:**
+  1. Run DB-backed `npm run test:integration` and `npm run test:e2e` against an isolated staging PostgreSQL (including unmocked `POST /api/public/mass-intentions` weekday mismatch rejection).
+  2. Optionally complete 3 consecutive mobile Lighthouse `13.9.0` runs against preview (single warmup already measured `Perf 92 / LCP 1,406 ms / TBT 308 ms`, but 3-run median was interrupted by host restart).
+  3. Obtain explicit human authorization before merging/deploying to `https://spbp.ph`.

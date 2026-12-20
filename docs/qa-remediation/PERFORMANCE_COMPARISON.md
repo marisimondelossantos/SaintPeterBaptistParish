@@ -14,7 +14,14 @@ Stage 1 (`InfiniteSlider` pure CSS marquee removing `el.scrollWidth` + `ResizeOb
 - **Motion chunk bootup time:** `954 ms` (prod median) / `791 ms` (local before median) → **`115 ms` (local after median)** (**`-676 ms` / `-85.5%`** vs local before, **`-839 ms` / `-87.9%`** vs prod median).
 - **Honest simulated-score caveat:** On local Windows `headless=new`, simulated Lighthouse median Performance was **`51`** (`LCP 5,894 ms`, `TBT 1,906 ms`) vs local before median **`55`** (`LCP 5,908 ms`, `TBT 1,193 ms`) and warm run 3 **`87`** (`LCP 1,198 ms`, `TBT 484 ms`). See Section 4 for the exact **observed-vs-simulated Lantern cliff** explaining why 5 of 6 local runs reported `~5,900 ms` simulated LCP while actual **observed LCP remained `1,139–1,340 ms`**.
 
-**Conclusion:** Do **not** declare simulated mobile TBT/Perf solved locally. Stage 1's code-level win is verified, and final simulated Lighthouse scoring **must** be re-measured on a Vercel Linux preview/staging deployment under identical conditions to the original prod baseline.
+**Conclusion:** Stage 1's code-level win is verified locally, and the single warmed mobile Lighthouse `13.9.0` run on the Linux Vercel Preview CDN (`dpl_3pztU9DU9x7dTBgFo1y5LTpzyMMo`) recorded **`Perf 92 / LCP 1,406 ms / TBT 308 ms`** (vs prod baseline median `Perf 89 / LCP 1,171 ms / TBT 406 ms`). However, the full **3-run consecutive** preview benchmark was interrupted by a server restart before `preview-perf-run1..3.json` could finish, so multi-run preview median variance remains unverified.
+
+---
+
+## 1b. Vercel Preview CDN Warmup Check (`https://saint-peter-baptist-parish-icwa2ootl-persymon.vercel.app/`)
+
+- **Preview Single Warmup Run (Lighthouse `13.9.0`, mobile, via temporary `_vercel_share` bypass):** `Perf 92`, `LCP 1,406 ms`, `TBT 308 ms` (`task-1041` log before server restart).
+- **3-Run Consecutive Batch (`preview-perf-run1..3.json`):** **Incomplete** — interrupted by host restart; after restart the 23-hour `_vercel_share` link had expired (`HTTP 302` to Vercel Auth) and `vercel-plugin_vercel` MCP was not reattached in the session.
 
 ---
 
