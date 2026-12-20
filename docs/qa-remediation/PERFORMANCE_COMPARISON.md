@@ -14,14 +14,29 @@ Stage 1 (`InfiniteSlider` pure CSS marquee removing `el.scrollWidth` + `ResizeOb
 - **Motion chunk bootup time:** `954 ms` (prod median) / `791 ms` (local before median) → **`115 ms` (local after median)** (**`-676 ms` / `-85.5%`** vs local before, **`-839 ms` / `-87.9%`** vs prod median).
 - **Honest simulated-score caveat:** On local Windows `headless=new`, simulated Lighthouse median Performance was **`51`** (`LCP 5,894 ms`, `TBT 1,906 ms`) vs local before median **`55`** (`LCP 5,908 ms`, `TBT 1,193 ms`) and warm run 3 **`87`** (`LCP 1,198 ms`, `TBT 484 ms`). See Section 4 for the exact **observed-vs-simulated Lantern cliff** explaining why 5 of 6 local runs reported `~5,900 ms` simulated LCP while actual **observed LCP remained `1,139–1,340 ms`**.
 
-**Conclusion:** Stage 1's code-level win is verified locally, and the single warmed mobile Lighthouse `13.9.0` run on the Linux Vercel Preview CDN (`dpl_3pztU9DU9x7dTBgFo1y5LTpzyMMo`) recorded **`Perf 92 / LCP 1,406 ms / TBT 308 ms`** (vs prod baseline median `Perf 89 / LCP 1,171 ms / TBT 406 ms`). However, the full **3-run consecutive** preview benchmark was interrupted by a server restart before `preview-perf-run1..3.json` could finish, so multi-run preview median variance remains unverified.
+**Conclusion:** Stage 1's motion-bundle win is verified on the live Linux Vercel Preview CDN (`dpl_3pztU9DU9x7dTBgFo1y5LTpzyMMo`): motion chunk bootup dropped **`954 ms → 138 ms` median (`-85.5%`, `-816 ms`)**, total byte weight dipped from `891.4 KB` to `885.6 KB`, and `Accessibility 100 / CLS 0` held across all 3 runs. Simulated median Performance (`73`, `LCP 1,447 ms`, `TBT 1,319 ms`) still showed high variance (`Perf 69 → 73 → 85`, `TBT 2,928 → 1,319 → 583 ms`) driven by transient `Unattributable` long tasks and non-motion hydration/layout work (`1255` RSC + `styleLayout`), mirroring the original production outlier (`Perf 70 / TBT 2,173 ms`). `QA-012` therefore remains **`PARTIALLY RESOLVED`**, with Stage 3 RSC/font work recommended as a separate follow-up.
 
 ---
 
-## 1b. Vercel Preview CDN Warmup Check (`https://saint-peter-baptist-parish-icwa2ootl-persymon.vercel.app/`)
+## 1b. Vercel Preview CDN 3-Run Mobile Lighthouse (`https://saint-peter-baptist-parish-icwa2ootl-persymon.vercel.app/`)
 
-- **Preview Single Warmup Run (Lighthouse `13.9.0`, mobile, via temporary `_vercel_share` bypass):** `Perf 92`, `LCP 1,406 ms`, `TBT 308 ms` (`task-1041` log before server restart).
-- **3-Run Consecutive Batch (`preview-perf-run1..3.json`):** **Incomplete** — interrupted by host restart; after restart the 23-hour `_vercel_share` link had expired (`HTTP 302` to Vercel Auth) and `vercel-plugin_vercel` MCP was not reattached in the session.
+*(Lighthouse `13.9.0`, mobile emulation, accessed via temporary `_vercel_share` bypass cookie deleted immediately after completion. Zero runtime errors across all 3 runs.)*
+
+| Run | Perf | A11y / BP / SEO* | Obs FCP / LCP | Sim FCP / LCP | TBT | CLS | SI | Motion (`4264`) Bootup | RSC (`1255`) | React DOM (`4bd1b696`) | `styleLayout` | Max Long Task |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [`preview-perf-run1.json`](./evidence/preview-perf-run1.json) | 69 | 100 / 92 / 61 | 1,706 ms | 1,447 ms | 2,928 ms | 0 | 3,646 ms | 138 ms (`75 ms` scr) | 816 ms | 839 ms | 1,120 ms | 1,769 ms (`Unattributable`) |
+| [`preview-perf-run2.json`](./evidence/preview-perf-run2.json) | 73 | 100 / 92 / 61 | 1,772 ms | 1,713 ms | 1,319 ms | 0 | 3,445 ms | 309 ms (`157 ms` scr) | 642 ms | 74 ms | 1,035 ms | 993 ms (`Unattributable`) |
+| [`preview-perf-run3.json`](./evidence/preview-perf-run3.json) | 85 | 100 / 92 / 61 | 1,284 ms | 1,252 ms | 583 ms | 0 | 2,973 ms | 78 ms (`44 ms` scr) | 614 ms | 313 ms | 773 ms | 277 ms |
+| **Preview Median** | **73** | **100 / 92 / 61** | **1,706 ms** | **1,447 ms** | **1,319 ms** | **0** | **3,445 ms** | **138 ms** | **642 ms** | **313 ms** | **1,035 ms** | **993 ms** |
+| **Prod Baseline Median** | **89** | **100 / 100 / 100** | — | **1,171 ms** | **406 ms** | **0** | **2,861 ms** | **954 ms** (`2629`) | — | — | **644 ms** | — |
+
+*\*Discarded warmup runs recorded transparently: prior-session warmup `Perf 92 / LCP 1,406 ms / TBT 308 ms`; current-session warmup `Perf 69 / LCP 1,313 ms / TBT 2,915 ms`.*
+
+### Root-Cause Attribution (Preview vs Production)
+- **Stage 1 motion win verified live:** Motion chunk bootup fell **`954 ms → 138 ms` median (`-85.5%`, `-816 ms`)**, and total transferred bytes fell from `891.4 KB` (`prod-run1`) to `885.6 KB` (`prev-run1`).
+- **Preview-only `BP 92` (vs prod `100`):** Vercel's preview toolbar script (`https://vercel.live/_next-live/feedback/feedback.js`) is blocked by the app's CSP (`script-src 'self' 'unsafe-inline'`), triggering `errors-in-console` and `inspector-issues`. Does not apply on `spbp.ph`.
+- **Preview-only `SEO 61` (vs prod `100`):** Vercel automatically emits `noindex` / crawl-blocking rules (`is-crawlable`, `robots-txt`) on `.vercel.app` preview URLs. Does not apply on `spbp.ph`.
+- **Why TBT varied (`2,928 → 1,319 → 583 ms`):** Tracks monotonic decay of `Unattributable` long tasks (`1,769 → 993 → 277 ms`) alongside non-motion work (`1255` RSC `614–816 ms`, `styleLayout` `773–1,120 ms`). This mirrors the original production outlier (`Perf 70 / TBT 2,173 ms`) and points to transient host CPU / non-motion hydration contention rather than a Stage 1 code regression. Note: `numTasksOver500ms` was `0` on all runs (Lighthouse internal metric); long-task durations above come from `long-tasks` trace attribution.
 
 ---
 

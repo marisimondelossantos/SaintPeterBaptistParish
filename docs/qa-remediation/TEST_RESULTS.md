@@ -69,9 +69,11 @@
 | `QA-010` (`/nonexistent-qa-test-404` on Linux build) | **PASS** | Confirmed HTTP `404`, `stylesheets: 1`, `mainCount: 1`, `mainDisplay: "flex"`, `mainBg: rgb(246, 243, 236)`, `Newsreader` serif `<h1>`, and `<title>Page Not Found — St. Peter Baptist Parish</title>`. Screenshot: [`./evidence/after-preview-05-404-desktop.png`](./evidence/after-preview-05-404-desktop.png). |
 | `QA-011` (`/` & `/track` tracking inputs) | **PASS** | Both `#home-track-code` and `#track-code-input` carry `name="trackingCode"`. |
 
+| `QA-012` (3-run Preview Mobile Lighthouse `13.9.0`) | **COMPLETE** (`PARTIALLY RESOLVED`) | 3 consecutive error-free runs completed (`preview-perf-run1..3.json`): median **`Perf 73`**, **`A11y 100`**, **`BP 92`**, **`SEO 61`**, `FCP/LCP 1,447 ms`, `TBT 1,319 ms`, `CLS 0`, `SI 3,445 ms`. Motion chunk (`4264`) bootup fell **`954 ms → 138 ms` median (`-85.5%`)** vs prod baseline (`2629`). `BP 92` / `SEO 61` are preview-only (Vercel `feedback.js` blocked by CSP; preview `noindex`). High TBT variance (`2,928 → 1,319 → 583 ms`) tracked `Unattributable` long tasks and non-motion `1255` RSC + `styleLayout`. See [`PERFORMANCE_COMPARISON.md`](./PERFORMANCE_COMPARISON.md). |
+
 ---
 
 ## 6. Known Limitations & Remaining Checks
-1. **No local DB:** `npm run test:integration` and live unmocked `POST /api/public/mass-intentions` DB write tests remain **BLOCKED** locally (Docker Desktop PostgreSQL stopped; production DB writes intentionally avoided).
-2. **Preview 3-run Lighthouse incomplete:** A single mobile Lighthouse warmup on preview `/` completed (`Perf 92 / LCP 1,406 ms / TBT 308 ms`), but the 3-run consecutive batch (`preview-perf-run1..3.json`) was interrupted by a server restart, after which the 23h `_vercel_share` link expired and the Vercel MCP connection dropped.
+1. **No local DB:** `npm run test:integration` and live unmocked `POST /api/public/mass-intentions` DB write tests remain **BLOCKED** locally (Docker Desktop daemon stopped; production DB writes intentionally avoided).
+2. **Post-merge production check:** Once authorized and deployed to `https://spbp.ph`, run a quick read-only mobile Lighthouse sanity check on production (without Vercel preview toolbar / `noindex` headers) to confirm real-world `Perf` / `BP 100` / `SEO 100` stability.
 

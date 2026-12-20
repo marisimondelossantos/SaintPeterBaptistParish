@@ -38,7 +38,7 @@ All approved defect fixes (Batches A–D: `QA-001`, `QA-002`, `QA-003`, `QA-004`
 | **QA-006** | Medium — Semantic | **RESOLVED** | Added `titleAs?: "h1" \| "h2"` to `Card` and set `titleAs="h1"` on all 10 admin routes lacking `AdminWorkspaceBar`. Verified by `tests/unit/admin-headings.test.ts` **and** live read-only walkthrough of **all 15/15 authenticated `/admin` routes** on Vercel Preview (`h1Count: 1` on each; `./evidence/after-preview-06-admin-dashboard.png`). |
 | **QA-010** | Low — Defect | **RESOLVED** | Added `metadata.title` + `robots: noindex, nofollow` to `src/app/not-found.tsx` and `<main>` on `fullViewport` `NotFoundCard`. Playwright local + live Vercel Linux Preview both confirm `<title>`, 1 `<main>`, visible `<h1>`, **and** live Linux Preview confirms styled CSS renders (`stylesheets: 1`, `mainDisplay: "flex"`, `mainBg: rgb(246, 243, 236)`; `./evidence/after-preview-05-404-desktop.png`). Only local Windows builds omit the `_not-found.html` stylesheet (also observed on untouched `main` `35184f4`). |
 | **QA-011** | Low — Defect | **RESOLVED** | Added stable `id` and `name="trackingCode"` to tracking inputs on `/`, `/track`, and `QuickTrackForm`. Verified locally and on preview. |
-| **QA-012** | Low — Performance | **PARTIALLY RESOLVED** | Stage 1 completed (`-29.5 KiB` raw / `-10.7 KiB` gz / `-9.2 KiB` br; motion chunk bootup `-85.5%` locally: `791 ms → 115 ms`). Stage 2 `LazyMotion` (`domAnimation`) deferred because `layoutId` requires `domMax`. Single warmup Lighthouse `13.9.0` run on Vercel Preview `/` measured `Perf 92 / LCP 1,406 ms / TBT 308 ms` (vs prod median `Perf 89 / TBT 406 ms`), but the 3-run consecutive preview benchmark was interrupted by a host restart before completion. |
+| **QA-012** | Low — Performance | **PARTIALLY RESOLVED** | Stage 1 completed (`-29.5 KiB` raw / `-10.7 KiB` gz / `-9.2 KiB` br; motion chunk bootup `-85.5%` on both local `791 ms → 115 ms` and live Vercel Preview `954 ms → 138 ms`). 3-run preview mobile Lighthouse `13.9.0` median: `Perf 73 / A11y 100 / BP 92* / SEO 61* / LCP 1,447 ms / TBT 1,319 ms / CLS 0` (`Perf 69 → 73 → 85`, `TBT 2,928 → 1,319 → 583 ms`; *preview-only toolbar CSP block & `noindex`*). Stage 2 `LazyMotion` (`domAnimation`) deferred (`layoutId` requires `domMax`); Stage 3 RSC/font optimization recommended as follow-up. |
 | **QA-007** | Business confirmation | **NOT IMPLEMENTED** (out of scope) | Requires official parish contact info confirmation. |
 | **QA-008** | Optional UX | **NOT IMPLEMENTED** (out of scope) | Sampled controls already passed WCAG 2.2 AA SC 2.5.8 (`>= 24×24px`). |
 | **QA-009** | Needs investigation | **NOT IMPLEMENTED** (out of scope) | GSC verification requires separate ownership flow; `hreflang="bcl"` remains retracted and was not added. |
@@ -53,6 +53,7 @@ All approved defect fixes (Batches A–D: `QA-001`, `QA-002`, `QA-003`, `QA-004`
 - After-fix Vercel Preview screenshots: `after-preview-05-404-desktop.png`, `after-preview-06-admin-dashboard.png`
 - Before-Stage-1 local mobile Lighthouse JSONs: `before-perf-run1.json`, `before-perf-run2.json`, `before-perf-run3.json`
 - After-Stage-1 local mobile Lighthouse JSONs: `after-perf-run1.json`, `after-perf-run2.json`, `after-perf-run3.json`
+- Vercel Preview mobile Lighthouse JSONs: `preview-perf-run1.json`, `preview-perf-run2.json`, `preview-perf-run3.json`
 - Original baseline audit bundle (unchanged, verified 41/41 SHA-256): `../../spbp-qa-audit-bundle/`
 
 ---
@@ -61,8 +62,7 @@ All approved defect fixes (Batches A–D: `QA-001`, `QA-002`, `QA-003`, `QA-004`
 
 **Preview Deployed & Verified:** `https://saint-peter-baptist-parish-icwa2ootl-persymon.vercel.app` (`dpl_3pztU9DU9x7dTBgFo1y5LTpzyMMo`, branch `fix/qa-audit-remediation` at `3dcda06`, `target: preview` — **zero production changes**).
 
-- **Completed on Preview:** `QA-001`–`QA-005`, `QA-011`, **all 15/15 authenticated `/admin` routes (`QA-006`)**, and **styled Linux 404 CSS + metadata + `<main>` (`QA-010`)**.
+- **Completed on Preview:** `QA-001`–`QA-005`, `QA-011`, **all 15/15 authenticated `/admin` routes (`QA-006`)**, **styled Linux 404 CSS + metadata + `<main>` (`QA-010`)**, and **3 consecutive mobile Lighthouse `13.9.0` runs (`preview-perf-run1..3.json`)**.
 - **Remaining before merging/promoting to `main`:**
   1. Run DB-backed `npm run test:integration` and `npm run test:e2e` against an isolated staging PostgreSQL (including unmocked `POST /api/public/mass-intentions` weekday mismatch rejection).
-  2. Optionally complete 3 consecutive mobile Lighthouse `13.9.0` runs against preview (single warmup already measured `Perf 92 / LCP 1,406 ms / TBT 308 ms`, but 3-run median was interrupted by host restart).
-  3. Obtain explicit human authorization before merging/deploying to `https://spbp.ph`.
+  2. Obtain explicit human authorization before merging/deploying to `https://spbp.ph`, then confirm `BP 100 / SEO 100` and real-world TBT/LCP without Vercel preview toolbar overhead.
